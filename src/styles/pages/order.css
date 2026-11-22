@@ -1,0 +1,536 @@
+/* Customer ordering portal (/order/). Classes are prefixed oc-. Builds on ordering.css (o- classes).
+   Mobile first: one column up to 899px, menu plus a sticky cart and table panel from 900px. */
+
+.oc-stage {
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+.oc-banners:empty {
+  display: none;
+}
+.oc-storage {
+  margin: 12px var(--o-pad) 0;
+}
+
+/* Table step and thank you screen */
+.oc-entry {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: max(20px, var(--safe-top, 0px)) var(--o-pad) max(20px, var(--safe-bottom, 0px));
+}
+.oc-entry__card {
+  width: min(560px, 100%);
+  display: grid;
+  gap: 14px;
+  padding: clamp(20px, 5vw, 36px);
+  background: var(--glass-fill);
+}
+.oc-logo {
+  width: 112px;
+  height: auto;
+  opacity: 0.95;
+}
+.oc-logo--sm {
+  width: 56px;
+}
+.oc-entry__title {
+  font-size: clamp(2rem, 7vw, 2.9rem);
+}
+.oc-entry__title:focus {
+  outline: none;
+}
+.oc-entry__lead {
+  max-width: 46ch;
+}
+.oc-entry__cta {
+  margin-top: 6px;
+}
+.oc-tables {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(52px, 1fr));
+  gap: 8px;
+}
+.oc-table {
+  justify-content: center;
+  padding: 0;
+  min-height: 48px;
+  font-size: 1rem;
+  font-variant-numeric: tabular-nums;
+}
+.oc-entry__type {
+  margin-top: 2px;
+}
+.oc-confirm {
+  display: grid;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid var(--o-line-strong);
+  border-radius: var(--r);
+  background: rgb(0 0 0 / 0.3);
+}
+.oc-confirm[hidden] {
+  display: none;
+}
+.oc-confirm__table {
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 8vw, 2.8rem);
+  line-height: 1;
+}
+.oc-confirm__note {
+  font-size: 0.92rem;
+}
+
+.oc-total__value,
+.oc-round__no,
+.oc-itemsheet__price,
+.oc-confirm__table,
+.oc-cat__title {
+  font-variant-numeric: lining-nums;
+}
+
+/* Sticky header */
+.oc-top {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  padding-top: var(--safe-top, 0px);
+  background: rgb(10 10 10 / 0.82);
+  -webkit-backdrop-filter: blur(var(--blur-lg)) saturate(var(--sat));
+  backdrop-filter: blur(var(--blur-lg)) saturate(var(--sat));
+  border-bottom: 1px solid var(--o-line);
+}
+.oc-top__row,
+.oc-top__chips,
+.oc-layout {
+  width: 100%;
+  max-width: 1280px;
+  margin-inline: auto;
+  padding-inline: var(--o-pad);
+}
+.oc-top__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 60px;
+}
+.oc-top__chips {
+  padding-bottom: 8px;
+}
+.oc-tablechip {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: var(--o-tap);
+  max-width: 100%;
+  padding: 0 8px 0 16px;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--o-line-strong);
+  background: var(--o-panel);
+  color: var(--white);
+  font-weight: 700;
+  font-size: 0.95rem;
+  cursor: pointer;
+}
+.oc-tablechip:hover {
+  background: var(--o-panel-2);
+}
+.oc-tablechip__action {
+  padding: 4px 10px;
+  border-radius: var(--r-pill);
+  background: var(--white);
+  color: var(--ink);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+/* Layout */
+.oc-layout {
+  display: block;
+  padding-top: 14px;
+  padding-bottom: calc(160px + var(--safe-bottom, 0px));
+}
+.oc-menu {
+  min-width: 0;
+}
+.oc-menu__search {
+  margin-bottom: 6px;
+}
+.oc-side {
+  display: none;
+}
+
+/* Menu list */
+.oc-cat {
+  padding-top: 22px;
+}
+.oc-cat__title {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: clamp(1.7rem, 4.4vw, 2.2rem);
+  line-height: 1.1;
+}
+.oc-cat__note {
+  margin-top: 4px;
+}
+.oc-cat .o-list {
+  margin-top: 6px;
+}
+.oc-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px 16px;
+  align-items: center;
+}
+.oc-item__name {
+  font-family: var(--font-sans);
+  font-size: 1.02rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+.oc-item__desc {
+  margin-top: 2px;
+  max-width: 58ch;
+}
+.oc-new {
+  margin-left: 8px;
+  padding: 2px 8px;
+  border: 1px solid var(--o-line-strong);
+  border-radius: var(--r-pill);
+  font-size: 0.65rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  vertical-align: 2px;
+}
+.oc-item__side {
+  display: grid;
+  justify-items: end;
+  gap: 6px;
+  min-width: 84px;
+}
+.oc-price {
+  font-weight: 700;
+}
+.oc-incart {
+  color: var(--text-2);
+  min-height: 1em;
+}
+.oc-incart:empty {
+  display: none;
+}
+
+/* Panels (cart and table) */
+.oc-panel {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+}
+.oc-panel--flat {
+  padding: 0;
+}
+.oc-panel__head--sheet:empty {
+  display: none;
+}
+.oc-panel__title {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: 1.7rem;
+  line-height: 1.1;
+}
+.oc-cart__empty,
+.oc-tab__empty {
+  padding: 18px 8px;
+}
+.oc-line {
+  display: grid;
+  gap: 10px;
+}
+.oc-line__name {
+  font-weight: 700;
+}
+.oc-line__ctl {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+}
+.oc-line__sum {
+  margin-left: auto;
+  font-weight: 700;
+}
+.oc-link {
+  min-height: var(--o-tap);
+  padding: 0 6px;
+  border: 0;
+  background: none;
+  color: var(--text-2);
+  font: inherit;
+  font-size: 0.85rem;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.oc-link:hover {
+  color: var(--white);
+}
+.oc-cart__foot {
+  display: grid;
+  gap: 10px;
+}
+.oc-total {
+  font-size: 1.05rem;
+}
+.oc-total__value {
+  font-family: var(--font-display);
+  font-size: 1.9rem;
+  font-weight: 600;
+  line-height: 1;
+}
+.oc-tab__body {
+  display: grid;
+  gap: 14px;
+}
+.o-sheet .o-sheet__body:has(.oc-cart__foot) {
+  padding-bottom: 0;
+}
+.o-sheet .oc-cart__foot {
+  position: sticky;
+  bottom: 0;
+  margin-top: 4px;
+  padding: 12px 0 var(--o-pad);
+  background: var(--g-900);
+  border-top: 1px solid var(--o-line);
+}
+
+/* Rounds on the tab */
+.oc-rounds {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+}
+.oc-round {
+  display: grid;
+  gap: 10px;
+  padding: 14px;
+  border: 1px solid var(--o-line);
+  border-radius: var(--r-sm);
+  background: rgb(0 0 0 / 0.25);
+}
+.oc-round__no {
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  font-weight: 600;
+  line-height: 1.1;
+}
+.oc-round__items {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 4px;
+  font-size: 0.92rem;
+}
+.oc-round__item {
+  align-items: baseline;
+}
+.oc-sent {
+  align-items: center;
+}
+.oc-track {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+.oc-track__step {
+  display: grid;
+  gap: 4px;
+  padding-top: 8px;
+  border-top: 3px solid var(--o-line);
+  font-size: 0.72rem;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--text-3);
+  overflow-wrap: anywhere;
+}
+.oc-track__step::before {
+  content: '\25CB';
+  font-size: 0.95rem;
+}
+.oc-track__step[data-state='done'] {
+  border-top-color: var(--white);
+  color: var(--text-2);
+}
+.oc-track__step[data-state='done']::before {
+  content: '\2713';
+}
+.oc-track__step[data-state='current'] {
+  border-top-color: var(--white);
+  color: var(--white);
+  font-weight: 800;
+}
+.oc-track__step[data-state='current']::before {
+  content: '\25D0';
+}
+
+/* Item sheet */
+.oc-itemsheet__price {
+  font-family: var(--font-display);
+  font-size: 2rem;
+  font-weight: 600;
+  line-height: 1;
+}
+.oc-itemsheet {
+  --o-stack: 16px;
+}
+
+/* Bottom bar on phones and tablets */
+.oc-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 45;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 10px;
+  padding: 10px max(var(--o-pad), var(--o-safe-r)) max(10px, var(--safe-bottom, 0px)) max(var(--o-pad), var(--o-safe-l));
+  background: rgb(10 10 10 / 0.86);
+  -webkit-backdrop-filter: blur(var(--blur-lg)) saturate(var(--sat));
+  backdrop-filter: blur(var(--blur-lg)) saturate(var(--sat));
+  border-top: 1px solid var(--o-line);
+}
+.oc-bar__cart {
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 48px;
+}
+.oc-bar__tab {
+  min-height: 48px;
+}
+.oc-bar__done {
+  grid-column: 1 / -1;
+}
+.oc-bar__done[hidden] {
+  display: none;
+}
+.oc-donebtn {
+  min-height: 48px;
+}
+.oc-scope {
+  margin: 0 0 10px;
+}
+.oc-done {
+  gap: 16px;
+}
+.oc-done__pay {
+  font-size: 1.05rem;
+  line-height: 1.5;
+  max-width: 46ch;
+}
+.oc-done__orders {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+}
+.oc-done__order {
+  display: grid;
+  gap: 8px;
+  padding: 12px 0;
+  border-top: 1px solid var(--o-line);
+}
+
+/* Wide: menu plus sticky side column */
+@media (min-width: 900px) {
+  .oc-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(340px, 400px);
+    gap: clamp(24px, 3vw, 44px);
+    align-items: start;
+    padding-bottom: 48px;
+  }
+  .oc-top {
+    position: static;
+  }
+  .oc-chips {
+    flex-wrap: wrap;
+    overflow: visible;
+  }
+  .oc-side {
+    position: sticky;
+    top: 16px;
+    display: grid;
+    gap: 16px;
+    max-height: calc(100vh - 32px);
+    max-height: calc(100dvh - 32px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding-bottom: 4px;
+  }
+  .oc-side .oc-cart__foot {
+    position: sticky;
+    bottom: 0;
+    padding-block: 12px 4px;
+    background: var(--g-900);
+    border-top: 1px solid var(--o-line);
+  }
+  .oc-bar {
+    display: none;
+  }
+  .oc-logo--sm {
+    width: 72px;
+  }
+}
+
+/* Landscape phones and other short screens: keep the header from eating the page */
+@media (max-height: 520px) {
+  .o-sheet .oc-cart__foot {
+    position: static;
+  }
+}
+@media (max-height: 520px) and (max-width: 899px) {
+  .oc-top {
+    position: static;
+  }
+  .oc-top__row {
+    min-height: 52px;
+  }
+  .oc-entry {
+    place-items: start center;
+  }
+  .oc-layout {
+    padding-bottom: calc(140px + var(--safe-bottom, 0px));
+  }
+}
+
+/* Very narrow phones */
+@media (max-width: 359px) {
+  .oc-item {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .oc-item__side {
+    justify-items: start;
+    grid-auto-flow: column;
+    align-items: center;
+    justify-content: start;
+    gap: 12px;
+  }
+  .oc-bar {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .oc-tablechip__action {
+    display: none;
+  }
+}
