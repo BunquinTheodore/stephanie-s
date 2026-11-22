@@ -31,7 +31,13 @@ export const PAGES = {
   events: 'events/index.html',
   gallery: 'gallery/index.html',
   visit: 'visit/index.html',
+  // Ordering apps: reachable by link or QR code only. Not in the nav or the sitemap, and marked noindex.
+  order: 'order/index.html',
+  cashier: 'cashier/index.html',
 };
+
+/** Pages that are not part of site.nav: their own route, and search engines are told to stay away. */
+const EXTRA_ROUTES = { order: '/order/', cashier: '/cashier/' };
 
 
 const siteUrl = () => (process.env.SITE_URL || site.url || '').replace(/\/+$/, '');
@@ -198,7 +204,9 @@ const OG_ALT = "Stefanie's Bar & Restaurant logo over the warmly lit dining room
 
 function pageMeta(attrs, page, manifest) {
   const base = siteUrl();
-  const route = site.nav.find((n) => n.key === page)?.href || '/';
+  const route = site.nav.find((n) => n.key === page)?.href || EXTRA_ROUTES[page] || '/';
+  // The noindex flag on the head include keeps private app pages out of search: no canonical, a robots meta.
+  const noindex = Boolean(attrs.noindex) || page in EXTRA_ROUTES;
   const title = attrs.title || '';
   const fullTitle = title ? `${title} | ${site.name}` : `${site.name} | Balagtas, Batangas City`;
   // Every page shares one branded card so links always preview the same way in chat apps.
@@ -210,7 +218,8 @@ function pageMeta(attrs, page, manifest) {
     route,
     fullTitle,
     description: attrs.description || site.description,
-    canonicalTag: base ? `<link rel="canonical" href="${esc(base + route)}">` : '',
+    robotsTag: noindex ? '<meta name="robots" content="noindex, nofollow">' : '',
+    canonicalTag: base && !noindex ? `<link rel="canonical" href="${esc(base + route)}">` : '',
     ogUrlTag: base ? `<meta property="og:url" content="${esc(base + route)}">` : '',
     ogImageTag: ogAbs
       ? [

@@ -21,6 +21,8 @@ const PAGES = [
   'events/index.html',
   'gallery/index.html',
   'visit/index.html',
+  'order/index.html',
+  'cashier/index.html',
 ];
 
 const problems = { images: [], pages: [], dashes: [], links: [] };
