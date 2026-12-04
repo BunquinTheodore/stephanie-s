@@ -39,6 +39,12 @@ export const PAGES = {
 /** Pages that are not part of site.nav: their own route, and search engines are told to stay away. */
 const EXTRA_ROUTES = { order: '/order/', cashier: '/cashier/' };
 
+/**
+ * The ordering apps stay out of the public Vercel deploy until phone to cashier sync works.
+ * Local builds always include them. On Vercel, set ENABLE_ORDERING=1 to publish them.
+ */
+const orderingBuilt = !process.env.VERCEL || process.env.ENABLE_ORDERING === '1';
+
 
 const siteUrl = () => (process.env.SITE_URL || site.url || '').replace(/\/+$/, '');
 
@@ -500,7 +506,7 @@ export default defineConfig({
     assetsInlineLimit: 0,
     modulePreload: { polyfill: false },
     rollupOptions: {
-      input: Object.fromEntries(Object.entries(PAGES).map(([k, f]) => [k, path.join(ROOT, f)])),
+      input: Object.fromEntries(Object.entries(PAGES).filter(([k]) => orderingBuilt || !(k in EXTRA_ROUTES)).map(([k, f]) => [k, path.join(ROOT, f)])),
     },
   },
   server: { host: true },

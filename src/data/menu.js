@@ -44,27 +44,6 @@ export const menu = [
     ],
   },
   {
-    key: 'rice-meals',
-    title: 'Rice Meals',
-    note: 'Solo feast plates. Dine in or order via GrabFood and Foodpanda.',
-    src: ['86', '100', '101', '102', '103', '152', '153'],
-    items: [
-      { name: 'Braised Pork Ribs' },
-      { name: 'Chicken Teriyaki' },
-      { name: 'Shrimp Omo Rice' },
-      { name: 'Salted Egg Shrimp' },
-      { name: 'Spanish Style Bangus' },
-      { name: 'Beef Curry Stew' },
-      { name: 'Filipino Beef Steak' },
-      { name: 'Pares Retiro Special' },
-      { name: 'Bangus a la Pobre' },
-      { name: 'Liempo Casserole' },
-      { name: 'Chili Garlic Tuna Panga' },
-      { name: 'Grilled Liempo', desc: 'With a sunny side up egg, garlic rice, fresh vegetables and a bowl of clear soup.' },
-      { name: 'Homemade Beef Tapa', desc: 'With garlic rice and egg.' },
-    ],
-  },
-  {
     key: 'pasta',
     title: 'Pasta',
     note: 'Best pasta in town. We deliver.',
@@ -74,8 +53,6 @@ export const menu = [
       { name: 'Spaghetti Meatballs', price: 255 },
       { name: 'Creamy Bacon and Mushroom', price: 250 },
       { name: 'Classic Carbonara', price: 230 },
-      { name: 'Pasta Negra', desc: 'Squid ink sauce, Parmesan and chili flakes.' },
-      { name: 'Seafood Pasta' },
     ],
   },
   {
@@ -105,7 +82,6 @@ export const menu = [
     items: [
       { name: 'Japanese Maki', price: 350 },
       { name: 'California Salmon Roll', price: 350 },
-      { name: 'Japanese Tempura Maki' },
     ],
   },
   {
@@ -114,50 +90,7 @@ export const menu = [
     src: ['88', '99', '151', '150', '98'],
     items: [
       { name: "Stefanie's Burger and Fries", price: 250 },
-      { name: 'Mozzarella Sticks' },
-      { name: 'Loaded Nachos' },
-      { name: 'Loaded Fries' },
-      { name: 'Crab Rangoons' },
-      { name: 'Potato Chips' },
-      { name: 'Eggs Benedict' },
-      { name: 'Clubhouse Sandwich' },
     ],
-  },
-  {
-    key: 'soup',
-    title: 'Soup',
-    src: ['93', '142'],
-    items: [
-      { name: 'Beef Bulalo' },
-      { name: 'Red Sinigang Shrimp' },
-      { name: 'Seafood Hototay' },
-    ],
-  },
-  {
-    key: 'healthy',
-    title: 'Healthy Salads',
-    note: 'Delicious and fresh. Online order via GrabFood and Foodpanda.',
-    src: ['92'],
-    items: [
-      { name: 'Chicken Caesar Salad' },
-      { name: 'Kani Peach Mango Salad' },
-    ],
-  },
-  {
-    key: 'veggie',
-    title: 'Veggie Specials',
-    src: ['97'],
-    items: [
-      { name: 'Mushroom Tofu' },
-      { name: 'Tofu Ampalaya' },
-      { name: 'Ensaladang Talong' },
-    ],
-  },
-  {
-    key: 'desserts',
-    title: 'Desserts',
-    src: ['17', '18'],
-    items: [{ name: 'Tiramisu' }, { name: 'Panna Cotta' }],
   },
   {
     key: 'coffee',
@@ -223,27 +156,6 @@ export const menu = [
       { name: 'Blue Lemonade', price: 125 },
       { name: 'Green Apple', price: 125 },
       { name: 'Blueberry', price: 125 },
-    ],
-  },
-  {
-    key: 'cocktails',
-    title: 'Cocktails',
-    note: 'Happy Hour 4 PM to 8 PM. Buy 1, get the 2nd at 50% off on selected cocktails.',
-    src: ['111', '123', '127', '144', '11'],
-    items: [
-      { name: 'Long Island Iced Tea', desc: 'A bold blend with a refreshing finish.' },
-      { name: 'Mai Tai' },
-      { name: 'Whisky Sour' },
-      { name: "The Devil's Whisper", desc: 'House chili cocktail by RAB.' },
-    ],
-  },
-  {
-    key: 'beer',
-    title: 'Beer',
-    note: 'Grab a bucket of cold beer and pick one free pulutan.',
-    src: ['134', '135', '136'],
-    items: [
-      { name: 'Beer Bucket', desc: 'Free pulutan of your choice: Exotic Land Snail, Sizzling Sisig, Chicharong Bulaklak, Sizzling Hotdog or Fries.' },
     ],
   },
   {

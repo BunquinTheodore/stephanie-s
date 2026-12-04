@@ -1,6 +1,10 @@
 # Ordering system: handoff (end of day 1)
 
-## What exists (all UNCOMMITTED in the working tree on branch main)
+## What exists (committed and pushed to origin main, 4 commits after b1db421)
+Update: a second /code-review (lock bypass, retry double order, strict state check, PIN overwrite guard, stale
+empty tab prune, cart cap notice, QR table default) was fixed before the push. 100 tests passed. No dev server is
+running and build output and scratch files were cleaned. Not browser verified: those UI fixes, landscape phone,
+1920 width, keyboard and screen reader use.
 - Customer portal `/order/` and cashier portal `/cashier/`, plan in `docs/ordering-system.md`.
 - Data layer in `src/ordering/` (catalog, reducer, store, local adapter, pin, ui kit), tests in `tests/ordering/`
   (`npm test`, 83 passing at last report), build and `npm run check` passed.
@@ -25,6 +29,7 @@ The three requests were:
 3. Remove the "All" category chip in customer menu and cashier POS (first category default, search still works).
 
 ## Needed from the user (blocking Firebase sync)
+Update 2026-12-05: steps 1 and 2 are DONE (Firestore Standard, (default), asia-southeast1, production mode; Email/Password and Anonymous enabled). Still open: step 3, the cashier user (the user adds it in the console Users tab). The public menu.js no longer lists unpriced items (user decision), 100 tests pass.
 In the Firebase console as joshuabunquin777@gmail.com:
 1. Firestore: https://console.firebase.google.com/project/stefanies-ordering-ph/firestore
    Create database, Standard, asia-southeast1, Production mode.

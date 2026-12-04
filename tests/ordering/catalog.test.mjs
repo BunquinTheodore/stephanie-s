@@ -16,15 +16,12 @@ test('every orderable item has a numeric price and a unique stable id', () => {
   }
 });
 
-test('items without a price are left out of the ordering catalog entirely', () => {
-  const unpriced = menu.flatMap((s) => s.items.filter((e) => !e.price && !e.hot && !e.iced && !e.sizes).map((e) => ({ key: s.key, name: e.name })));
-  assert.ok(unpriced.length > 0, 'the poster data still has unpriced entries');
-  const cat = getCatalog();
-  const listed = new Set(cat.categories.flatMap((c) => c.items).map((i) => `${i.categoryKey}|${i.baseName}`));
-  for (const entry of unpriced) assert.ok(!listed.has(`${entry.key}|${entry.name}`), `${entry.name} must not be listed`);
-  assert.equal(findItem('beer-bucket'), null);
+test('the menu data has no unpriced entries and none reach the ordering catalog', () => {
+  const unpriced = menu.flatMap((s) => s.items.filter((e) => !e.price && !e.hot && !e.iced && !e.sizes).map((e) => `${s.key}|${e.name}`));
+  assert.deepEqual(unpriced, []);
+  assert.equal(findItem('beer:beer-bucket'), null);
   assert.ok(!searchItems('beer bucket').some((i) => i.baseName === 'Beer Bucket'));
-  for (const c of cat.categories) for (const it of c.items) assert.ok(it.price > 0);
+  for (const c of getCatalog().categories) for (const it of c.items) assert.ok(it.price > 0);
 });
 
 test('categories with no orderable items are dropped', () => {
