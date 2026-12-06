@@ -7,4 +7,4 @@ import { isOrderingError } from '../errors.js';
  * sent again and the reducer will dedupe it. Only a real validation error means the order was not placed and a
  * changed cart deserves a fresh key.
  */
-export const keepsAttemptKey = (error) => !isOrderingError(error) || error.code === 'STORAGE_CONFLICT';
+export const keepsAttemptKey = (error) => !isOrderingError(error) || error.code === 'STORAGE_CONFLICT' || error.code === 'SYNC_FAILED';

@@ -197,7 +197,7 @@ export function createSettings({ store, announce }) {
       },
       'Clear old closed data',
     );
-    return card('Old data', `${paid} paid ${paid === 1 ? 'tab is' : 'tabs are'} stored on this device. Tabs older than ${PRUNE_DAYS} days are also cleared automatically.`, button);
+    return card('Old data', `${paid} paid ${paid === 1 ? 'tab is' : 'tabs are'} stored ${store.adapter?.isCloud ? 'in the cloud' : 'on this device'}. Tabs older than ${PRUNE_DAYS} days are also cleared automatically.`, button);
   }
 
   const card = (title, text, content) =>
@@ -208,7 +208,7 @@ export function createSettings({ store, announce }) {
   let cards = {};
   function update(state) {
     if (!built) {
-      cards = { today: todayCard(state), tables: tablesCard(state), pin: pinCard(), qr: qrCard(state), data: dataCard(state) };
+      cards = { today: todayCard(state), tables: tablesCard(state), pin: store.adapter?.isCloud ? null : pinCard(), qr: qrCard(state), data: dataCard(state) };
       root.append(h('div', { class: 'c-section-head' }, h('h2', { class: 'o-title o-title--sm' }, 'Settings')), h('div', { class: 'c-set-grid' }, cards.today, cards.tables, cards.pin, cards.qr, cards.data));
       built = true;
       return;

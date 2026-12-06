@@ -64,7 +64,7 @@ test('selectors over a small scenario', () => {
   assert.equal(sessionOrders(state, session.id).length, 2);
   assert.equal(sessionTotal(state, session.id), A.price * 2);
   assert.equal(activeOrders(state).length, 2);
-  assert.equal(tableNumbers(state).length, 20);
+  assert.equal(tableNumbers(state).length, 14);
 
   const closed = go({ type: 'PAY_SESSION', sessionId: session.id, method: 'GCash' });
   const sum = todaySummary(state, clock.now);
@@ -76,9 +76,9 @@ test('selectors over a small scenario', () => {
 test('tableNumbers keeps tables above a reduced count while their tab is open', () => {
   const clock = makeEnv();
   let state = fresh();
-  state = reduce(state, { type: 'JOIN_TABLE', table: 18 }, clock.env()).state;
+  state = reduce(state, { type: 'JOIN_TABLE', table: 12 }, clock.env()).state;
   state = reduce(state, { type: 'SET_SETTINGS', tableCount: 5 }, clock.env()).state;
-  assert.equal(tableNumbers(state).length, 18);
+  assert.equal(tableNumbers(state).length, 12);
 });
 
 test('todaySummary splits sales by payment method and counts cancelled orders and expected cash', () => {

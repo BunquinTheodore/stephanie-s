@@ -12,7 +12,8 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DIST = path.join(ROOT, 'dist');
 const PUBLIC = path.join(ROOT, 'public');
 const MANIFEST = path.join(ROOT, 'src/generated/images.json');
-const PAGES = [
+const orderingBuilt = !process.env.VERCEL || process.env.ENABLE_ORDERING === '1';
+const ALL_PAGES = [
   'index.html',
   'menu/index.html',
   'food/index.html',
@@ -24,6 +25,7 @@ const PAGES = [
   'order/index.html',
   'cashier/index.html',
 ];
+const PAGES = ALL_PAGES.filter((p) => orderingBuilt || !/^(order|cashier)\//.test(p));
 
 const problems = { images: [], pages: [], dashes: [], links: [] };
 const rel = (f) => path.relative(ROOT, f).replace(/\\/g, '/');

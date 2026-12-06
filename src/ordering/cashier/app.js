@@ -1,13 +1,14 @@
 // Cashier app shell: PIN gate, header, navigation, live updates, sound, tab title badge and the four views.
 
 import { createStore } from '../store.js';
-import { createLocalAdapter } from '../adapters/local.js';
+import { createAdapter } from '../adapters/index.js';
 import { STORAGE_KEYS, LOCAL_MODE_NOTICE } from '../config.js';
 import { todaySummary } from '../selectors.js';
 import { peso } from '../money.js';
 import { h, mount, toast, beep, primeAudio, closeAllSheets } from '../ui/index.js';
 import { loadPrefs, savePrefs, run } from './common.js';
 import { renderGate } from './gate.js';
+import { renderCloudGate } from './cloudGate.js';
 import { createBoard } from './board.js';
 import { createTables } from './tables.js';
 import { createPos } from './pos.js';
@@ -42,13 +43,18 @@ const writeUnlocked = (on) => {
 };
 
 export function startCashier(root) {
-  const store = createStore(createLocalAdapter(), {
+  const store = createStore(createAdapter({ role: 'cashier' }), {
     onSubscriberError: () => toast('Something went wrong while updating the screen. Reload the page if it looks wrong.', { kind: 'error', duration: 6000 }),
   });
   const baseTitle = document.title;
   const prefs = loadPrefs(STORAGE_KEYS.cashier);
-  const knownOrders = new Set(Object.keys(store.getState().orders));
-  let unlocked = readUnlocked() && Boolean(store.getState().settings.pin);
+  const cloud = Boolean(store.adapter.isCloud);
+  const cloudSignedIn = () => {
+    const user = store.adapter.auth?.user();
+    return Boolean(user && !user.anonymous);
+  };
+  let knownOrders = new Set(Object.keys(store.getState().orders));
+  let unlocked = cloud ? false : readUnlocked() && Boolean(store.getState().settings.pin);
   let view = 'orders';
   let shell = null;
   let stopGate = () => {};
@@ -104,7 +110,7 @@ export function startCashier(root) {
     }),
   );
   const banner = h('div', { class: 'o-banner o-banner--warn c-banner', role: 'alert', hidden: true });
-  const localNote = h('div', { class: 'o-banner c-banner c-localmode', role: 'note' }, LOCAL_MODE_NOTICE);
+  const localNote = cloud ? null : h('div', { class: 'o-banner c-banner c-localmode', role: 'note' }, LOCAL_MODE_NOTICE);
   const main = h('main', { class: 'c-main', id: 'c-main', tabindex: '-1' }, ...VIEWS.map((v) => h('div', { class: 'c-view', data: { view: v.key }, hidden: v.key !== view }, viewNodes[v.key].el)));
   const header = h(
     'header',
@@ -130,10 +136,17 @@ export function startCashier(root) {
       else toast('This browser blocked sound. Tap the button again after touching the page.', { kind: 'error' });
     }
   }
-  function lock() {
+  async function lock() {
     writeUnlocked(false);
     unlocked = false;
     closeAllSheets();
+    if (cloud) {
+      try {
+        await store.adapter.auth.signOut();
+      } catch {
+        toast('Could not sign out. Check the connection and press Lock again.', { kind: 'error' });
+      }
+    }
     render();
   }
 
@@ -174,11 +187,17 @@ export function startCashier(root) {
     orderBadge.textContent = String(fresh);
     orderBadge.setAttribute('aria-label', `${fresh} new`);
     document.title = fresh > 0 ? `(${fresh}) Orders | ${baseTitle}` : baseTitle;
-    const memory = store.getStorageStatus().mode === 'memory';
-    liveEl.dataset.state = memory ? 'off' : 'on';
-    liveEl.textContent = memory ? 'Not saving' : 'Live';
-    banner.hidden = !memory;
-    banner.textContent = memory ? 'This browser is blocking storage. Orders will not survive a reload and will not reach other tabs. Allow site data, then reload.' : '';
+    const mode = store.getStorageStatus().mode;
+    const memory = mode === 'memory';
+    const offline = mode === 'offline';
+    liveEl.dataset.state = memory || offline ? 'off' : 'on';
+    liveEl.textContent = memory ? 'Not saving' : offline ? 'Offline' : 'Live';
+    banner.hidden = !(memory || offline);
+    banner.textContent = memory
+      ? 'This browser is blocking storage. Orders will not survive a reload and will not reach other tabs. Allow site data, then reload.'
+      : offline
+        ? 'No connection. New guest orders will not appear until the internet is back. Changes you make now are not saved.'
+        : '';
   }
 
   /** Orders that appeared since the last change: flash them, announce them and beep for guest orders. */
@@ -211,16 +230,20 @@ export function startCashier(root) {
     stopGate();
     if (!unlocked) {
       shell.remove();
-      stopGate = renderGate({
-        root,
-        store,
-        prime: () => (prefs.sound ? primeAudio() : Promise.resolve(false)),
-        onUnlock: () => {
-          unlocked = true;
-          writeUnlocked(true);
-          render();
-        },
-      });
+      const prime = () => (prefs.sound ? primeAudio() : Promise.resolve(false));
+      // In cloud mode the screen unlocks from the auth listener below, once Firebase confirms the sign in.
+      stopGate = cloud
+        ? renderCloudGate({ root, auth: store.adapter.auth, prime, onUnlock: () => {} })
+        : renderGate({
+            root,
+            store,
+            prime,
+            onUnlock: () => {
+              unlocked = true;
+              writeUnlocked(true);
+              render();
+            },
+          });
       onChange(store.getState());
       return;
     }
@@ -256,12 +279,40 @@ export function startCashier(root) {
     if (view === 'tables') tables.update(state);
   }, TICK_MS);
 
-  const prune = () => run(store, { type: 'PRUNE' }).catch(() => null);
-  prune();
+  const prune = () => (unlocked ? run(store, { type: 'PRUNE' }).catch(() => null) : null);
   setInterval(prune, PRUNE_MS);
 
   const start = globalThis.location.hash.slice(1);
   if (viewNodes[start]) view = start;
-  render();
+
+  if (!cloud) {
+    prune();
+    render();
+    return store;
+  }
+
+  // Cloud: wait for Firebase to say who is signed in, then follow every sign in and sign out.
+  const loading = h('p', { class: 'o-muted', role: 'status', style: 'padding:2rem;text-align:center' }, 'Connecting...');
+  mount(root, loading);
+  store.ready().then(() => {
+    const follow = async () => {
+      const signedIn = cloudSignedIn();
+      if (signedIn && !unlocked) {
+        await store.adapter.synced();
+        knownOrders = new Set(Object.keys(store.getState().orders));
+        unlocked = true;
+        writeUnlocked(true);
+        render();
+        prune();
+      } else if (!signedIn && (unlocked || !shell.isConnected)) {
+        unlocked = false;
+        closeAllSheets();
+        render();
+      }
+    };
+    store.adapter.auth.onChange(follow);
+    follow();
+    if (!cloudSignedIn()) render();
+  });
   return store;
 }

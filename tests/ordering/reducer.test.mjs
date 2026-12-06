@@ -36,7 +36,7 @@ function setup() {
 test('initialState is valid v1', () => {
   const s = initialState();
   assert.equal(s.v, 1);
-  assert.equal(s.settings.tableCount, 20);
+  assert.equal(s.settings.tableCount, 14);
   assert.equal(s.settings.pin, null);
   assert.deepEqual(s.sessions, {});
   assert.equal(s.version, 0);
@@ -302,10 +302,10 @@ test('SET_SETTINGS validates table count and pin shape', () => {
 
 test('lowering the table count never hides an open tab, and joining it still works', () => {
   const c = setup();
-  c.join(18);
+  c.join(12);
   c.do({ type: 'SET_SETTINGS', tableCount: 5 });
   assert.throws(() => c.join(6), code('INVALID_TABLE'));
-  assert.equal(c.join(18).created, false);
+  assert.equal(c.join(12).created, false);
 });
 
 test('PRUNE removes paid sessions older than two days with their orders and old counters', () => {

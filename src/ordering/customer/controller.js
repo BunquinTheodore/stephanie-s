@@ -4,7 +4,7 @@
 
 import { getCatalog } from '../catalog.js';
 import { createStore } from '../store.js';
-import { createLocalAdapter } from '../adapters/local.js';
+import { createAdapter } from '../adapters/index.js';
 import { friendlyMessage, isOrderingError } from '../errors.js';
 import { keepsAttemptKey } from './attempt.js';
 import { sessionOrders, tableNumbers } from '../selectors.js';
@@ -29,7 +29,7 @@ function readLinkTable() {
 }
 
 export function createController(root) {
-  const store = createStore(createLocalAdapter());
+  const store = createStore(createAdapter({ role: 'customer' }));
   const stored = loadDevice();
   const restored = cleanCart(stored.cart);
   let device = { ...stored, cart: restored.cart };
@@ -107,6 +107,7 @@ export function createController(root) {
     /** Joins (or opens) the one tab for a table, then shows the menu. Throws OrderingError on failure. */
     async joinTable(table, name) {
       const { result } = await store.dispatch({ type: 'JOIN_TABLE', table });
+      await store.adapter.watchSession?.(result.session.id);
       c.patchDevice({ table, sessionId: result.session.id, name });
       c.justPlaced = null;
       c.placeError = '';
@@ -263,10 +264,14 @@ export function createController(root) {
   }
 
   function updateBanner(info) {
-    const memory = (info?.storage ?? store.getStorageStatus()).mode === 'memory';
+    const mode = (info?.storage ?? store.getStorageStatus()).mode;
+    const memory = mode === 'memory';
     mount(
       bannerSlot,
-      h('div', { class: 'o-banner oc-localmode', role: 'note' }, LOCAL_MODE_NOTICE),
+      mode === 'local' || mode === 'memory' ? h('div', { class: 'o-banner oc-localmode', role: 'note' }, LOCAL_MODE_NOTICE) : null,
+      mode === 'offline'
+        ? h('div', { class: 'o-banner o-banner--warn oc-storage', role: 'alert' }, 'No connection to our cashier right now. Check your Wi-Fi or mobile data. You can keep browsing the menu.')
+        : null,
       memory
         ? h(
             'div',
@@ -317,8 +322,11 @@ export function createController(root) {
     current?.refresh?.(state);
   }
 
-  c.start = function start() {
+  c.start = async function start() {
     updateBanner();
+    if (device.sessionId) store.adapter.watchSession?.(device.sessionId);
+    await store.ready();
+    if (device.sessionId) await store.adapter.watchSession?.(device.sessionId);
     store.subscribe(onStore);
     const link = readLinkTable();
     const state = store.getState();
