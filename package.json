@@ -9,13 +9,16 @@
     "preview": "vite preview",
     "optimize": "node scripts/optimize-images.mjs",
     "check": "node scripts/check.mjs",
-    "test": "node --test \"tests/**/*.test.mjs\""
+    "test": "node --test \"tests/**/*.test.mjs\"",
+    "test:rules": "firebase emulators:exec --only firestore,auth --project stefanies-rules-test \"node --test --test-concurrency=1 --test-force-exit tests/rules/firestore.rules.test.mjs tests/rules/adapter.cloud.test.mjs\""
   },
   "devDependencies": {
+    "@firebase/rules-unit-testing": "^6.0.0",
     "sharp": "^0.35.5",
     "vite": "^7.3.7"
   },
   "dependencies": {
+    "firebase": "^13.4.0",
     "qrcode-generator": "^2.0.4"
   }
 }

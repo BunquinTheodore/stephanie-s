@@ -20,6 +20,8 @@ export const ERROR_CODES = Object.freeze([
   'BILL_CHANGED',
   'INVALID_SETTINGS',
   'STORAGE_CONFLICT',
+  'SYNC_FAILED',
+  'NOT_ALLOWED',
 ]);
 
 export class OrderingError extends Error {

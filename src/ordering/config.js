@@ -2,7 +2,7 @@
 
 export const SCHEMA_VERSION = 1;
 
-export const DEFAULT_TABLE_COUNT = 20;
+export const DEFAULT_TABLE_COUNT = 14;
 export const MIN_TABLES = 1;
 export const MAX_TABLES = 99;
 
@@ -35,7 +35,7 @@ export const STORAGE_KEYS = Object.freeze({
 
 export const CHANNEL_NAME = 'stf-ordering';
 
-/** Shown on both apps while the only adapter is the same device one. Remove when a server adapter ships. */
+/** Shown on both apps only while they run on the same device demo adapter (no Firebase configuration). */
 export const LOCAL_MODE_NOTICE = 'Demo mode: orders only reach the cashier screen on this same device and browser. Other phones are not connected yet.';
 
 /** Order numbers restart at midnight in the restaurant's time zone (Asia/Manila, UTC+8, no DST). */

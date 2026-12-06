@@ -1,0 +1,147 @@
+rules_version = '2';
+
+// Stefanie's ordering. Two kinds of signed in users:
+//   cashier: the one email and password account (its uid is below). Reads and changes everything.
+//   guest:   anonymous sign in from the table QR page. Can open a table tab, place an order on an open tab,
+//            and mark their own tab done. Can read any tab (the table pointer is readable), so a table number is the only secret.
+//            Known limit, accepted for now: a signed in guest could read or mark done another table's tab.
+// Data layout:
+//   settings/main            { tableCount }
+//   settings/pin             { salt, hash }            cashier only
+//   counters/{YYYY-MM-DD}    { n }                     order numbers, restart each day (Manila time)
+//   tables/{n}               { sessionId }             which tab is open at table n
+//   sessions/{sid}           the tab
+//   sessions/{sid}/orders/{oid}   the orders of that tab
+// Prices are NOT trusted from the guest: every screen reprices each order line from the menu catalog.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function isCashier() { return signedIn() && request.auth.uid == '7f9GHqzb0uSbsxqZoWDmtGTGEjD3'; }
+
+    function nearNow(ms) {
+      return ms is number
+        && ms > request.time.toMillis() - 3600000
+        && ms < request.time.toMillis() + 3600000;
+    }
+    function two(n) { return (n < 10 ? '0' : '') + string(n); }
+    // Today in Asia/Manila (UTC+8, no daylight saving), as YYYY-MM-DD.
+    function serverDay() {
+      let t = request.time + duration.value(8, 'h');
+      return string(t.year()) + '-' + two(t.month()) + '-' + two(t.day());
+    }
+    function tableCount() {
+      let main = /databases/$(database)/documents/settings/main;
+      return exists(main) ? get(main).data.tableCount : 14;
+    }
+
+    match /settings/main {
+      allow get: if signedIn();
+      allow write: if isCashier()
+        && request.resource.data.keys().hasOnly(['tableCount'])
+        && request.resource.data.tableCount is int
+        && request.resource.data.tableCount >= 1
+        && request.resource.data.tableCount <= 99;
+    }
+
+    match /settings/pin {
+      allow read, write: if isCashier();
+    }
+
+    match /counters/{day} {
+      allow get: if signedIn();
+      allow list: if isCashier();
+      allow create: if isCashier()
+        || (signedIn() && day == serverDay() && request.resource.data.keys().hasOnly(['n']) && request.resource.data.n == 1);
+      allow update: if isCashier()
+        || (signedIn() && day == serverDay() && request.resource.data.keys().hasOnly(['n']) && request.resource.data.n == resource.data.n + 1);
+      allow delete: if isCashier();
+    }
+
+    match /tables/{n} {
+      allow get: if signedIn();
+      allow list: if isCashier();
+      allow create, update: if isCashier() || (signedIn() && guestPointer(n));
+      allow delete: if isCashier();
+    }
+
+    // A guest may point table n at a tab that is created in the same write, and only when the old pointer is stale.
+    function guestPointer(n) {
+      let d = request.resource.data;
+      let after = getAfter(/databases/$(database)/documents/sessions/$(d.sessionId)).data;
+      let old = /databases/$(database)/documents/tables/$(n);
+      return d.keys().hasOnly(['sessionId'])
+        && d.sessionId is string
+        && after.kind == 'table'
+        && after.status == 'open'
+        && string(after.table) == n
+        && (!exists(old)
+          || !exists(/databases/$(database)/documents/sessions/$(get(old).data.sessionId))
+          || get(/databases/$(database)/documents/sessions/$(get(old).data.sessionId)).data.status != 'open');
+    }
+
+    match /sessions/{sid} {
+      allow get: if signedIn();
+      allow list: if isCashier();
+      allow create: if isCashier() || (signedIn() && guestSessionCreate(sid));
+      allow update: if isCashier() || (signedIn() && guestSessionDone());
+      allow delete: if isCashier();
+
+      match /orders/{oid} {
+        allow get, list: if signedIn();
+        allow create: if isCashier() || (signedIn() && guestOrderCreate(sid, oid));
+        allow update, delete: if isCashier();
+      }
+    }
+
+    function guestSessionCreate(sid) {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['id', 'kind', 'table', 'label', 'status', 'openedAt', 'closedAt', 'payment', 'doneAt', 'doneBy'])
+        && d.keys().hasAll(['id', 'kind', 'table', 'label', 'status', 'openedAt', 'closedAt', 'payment', 'doneAt', 'doneBy'])
+        && d.id == sid
+        && d.kind == 'table'
+        && d.table is int && d.table >= 1 && d.table <= 99 && d.table <= tableCount()
+        && d.label == 'Table ' + string(d.table)
+        && d.status == 'open'
+        && d.closedAt == null && d.payment == null && d.doneAt == null && d.doneBy == null
+        && nearNow(d.openedAt)
+        && getAfter(/databases/$(database)/documents/tables/$(string(d.table))).data.sessionId == sid;
+    }
+
+    // A guest can only mark their own open tab done (or undo that), nothing else.
+    function guestSessionDone() {
+      let d = request.resource.data;
+      return resource.data.status == 'open'
+        && d.diff(resource.data).affectedKeys().hasOnly(['doneAt', 'doneBy'])
+        && (d.doneAt == null || nearNow(d.doneAt))
+        && (d.doneBy == null || (d.doneBy is string && d.doneBy.size() <= 40));
+    }
+
+    function guestOrderCreate(sid, oid) {
+      let d = request.resource.data;
+      let s = get(/databases/$(database)/documents/sessions/$(sid)).data;
+      let counter = getAfter(/databases/$(database)/documents/counters/$(serverDay())).data;
+      return d.keys().hasOnly(['id', 'no', 'sessionId', 'table', 'source', 'status', 'customerName', 'note', 'items', 'total', 'createdAt', 'updatedAt', 'history', 'key'])
+        && d.keys().hasAll(['id', 'no', 'sessionId', 'table', 'source', 'status', 'customerName', 'note', 'items', 'total', 'createdAt', 'updatedAt', 'history', 'key'])
+        && d.id == oid
+        && d.sessionId == sid
+        && s.kind == 'table' && s.status == 'open' && s.doneAt == null
+        && d.table == s.table
+        && d.source == 'customer'
+        && d.status == 'placed'
+        && d.customerName is string && d.customerName.size() <= 40
+        && d.note is string && d.note.size() <= 140
+        && d.items is list && d.items.size() >= 1 && d.items.size() <= 40
+        && d.total is number && d.total >= 0 && d.total <= 200000
+        && d.history is list && d.history.size() == 1
+        && nearNow(d.createdAt) && d.updatedAt == d.createdAt
+        && d.key is string && d.key.size() >= 1 && d.key.size() <= 80
+        && d.no is int && d.no == counter.n;
+    }
+
+    // The cashier's live board reads every order of every tab with one collection group query.
+    match /{path=**}/orders/{oid} {
+      allow read: if isCashier();
+    }
+  }
+}

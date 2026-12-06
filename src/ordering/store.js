@@ -7,6 +7,8 @@
 //                                        It is NOT called once on subscribe: read getState() for the first render.
 //   await store.dispatch(action, env?) -> { state, result }. Rejects with an OrderingError (see reducer.js).
 //   store.getStorageStatus()          -> { mode: 'local' | 'memory', reason }  show a warning when 'memory'
+//   store.ready()                     -> Promise, resolves when the first data is in (instant for the local adapter)
+//   store.adapter                     -> the adapter (cloud adapters add auth and watchSession)
 //   store.destroy()                   -> stop listening to the adapter
 
 import { reduce } from './reducer.js';
@@ -39,6 +41,9 @@ export function createStore(adapter, options = {}) {
   const offStatus = typeof adapter.onStatus === 'function' ? adapter.onStatus(() => notify()) : () => {};
 
   return {
+    adapter,
+    /** Resolves when the adapter is ready (signed in and first data in). Instant for the local adapter. */
+    ready: () => (typeof adapter.ready === 'function' ? adapter.ready() : Promise.resolve()),
     getState: () => state,
     getStorageStatus: storageStatus,
     subscribe(fn) {
@@ -46,7 +51,7 @@ export function createStore(adapter, options = {}) {
       return () => listeners.delete(fn);
     },
     async dispatch(action, env) {
-      const out = await adapter.commit((current) => reduce(current, action, env));
+      const out = await adapter.commit((current) => reduce(current, action, env), action);
       apply(out.state);
       return out;
     },
