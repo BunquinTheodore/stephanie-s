@@ -24,7 +24,7 @@ The guest must enter their table before they can order. That number is the key.
 ```
 state = {
   v: 1,
-  settings: { tableCount: 20, pin: null | { salt, hash } },
+  settings: { tableCount: 14, pin: null | { salt, hash } },
   counters: { 'YYYY-MM-DD': n },            // order numbers restart every day, shown as #26
   sessions: { [id]: Session },
   orders:   { [id]: Order },
