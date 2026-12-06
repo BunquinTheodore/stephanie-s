@@ -1,7 +1,7 @@
 rules_version = '2';
 
 // Stefanie's ordering. Two kinds of signed in users:
-//   cashier: the one email and password account (its uid is below). Reads and changes everything.
+//   cashier: an email and password account whose uid is listed in cashierUids() below. Reads and changes everything.
 //   guest:   anonymous sign in from the table QR page. Can open a table tab, place an order on an open tab,
 //            and mark their own tab done. Can read any tab (the table pointer is readable), so a table number is the only secret.
 //            Known limit, accepted for now: a signed in guest could read or mark done another table's tab.
@@ -17,7 +17,10 @@ service cloud.firestore {
   match /databases/{database}/documents {
 
     function signedIn() { return request.auth != null; }
-    function isCashier() { return signedIn() && request.auth.uid == '7f9GHqzb0uSbsxqZoWDmtGTGEjD3'; }
+    // Cashier accounts (email and password users). To add one: create the user in Firebase Authentication,
+    // copy its User UID into this list, then run: firebase deploy --only firestore:rules
+    function cashierUids() { return ['7f9GHqzb0uSbsxqZoWDmtGTGEjD3']; }
+    function isCashier() { return signedIn() && request.auth.uid in cashierUids(); }
 
     function nearNow(ms) {
       return ms is number
